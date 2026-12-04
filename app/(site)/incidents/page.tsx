@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Incident board",
-  description: "Every open disaster report on ResQ — severity, status, location and the latest field updates.",
+  description: "Every open disaster report on ResQ: severity, status, location and the latest field updates.",
 }
 
 export default async function IncidentsPage({
@@ -44,7 +44,7 @@ export default async function IncidentsPage({
             </h1>
             <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-muted-foreground">
               Filter by severity, type, or status. Each record shows the automated triage, assigned responders,
-              and the latest field note — no login required to read.
+              and the latest field note. No login required to read.
             </p>
           </div>
 

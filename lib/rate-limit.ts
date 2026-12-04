@@ -13,7 +13,7 @@ export interface RateLimitResult {
 }
 
 /**
- * Fixed-window limiter. Per-process only — enough to blunt accidental floods and
+ * Fixed-window limiter. Per-process only, enough to blunt accidental floods and
  * scripted abuse on a single instance; use a shared store if you scale out.
  */
 export function rateLimit(key: string, limit: number, windowMs: number): RateLimitResult {

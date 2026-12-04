@@ -37,7 +37,7 @@ export default async function SignupPage() {
         {isDemoMode() && (
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/[0.06] px-3 py-1.5 text-[10.5px] text-[#FFD97A]">
             <BadgeCheck className="size-3.5" aria-hidden />
-            Demo mode — the account is stored in the local demo database
+            Demo mode: the account is stored in the local demo database
           </div>
         )}
 

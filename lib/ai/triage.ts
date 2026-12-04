@@ -154,7 +154,7 @@ export function heuristicTriage(input: {
 
   const actions = [...ACTIONS[input.type]]
   if (criticalHits.length > 0) {
-    actions.unshift("Call 911 immediately — this report reads as life-threatening")
+    actions.unshift("Call 911 immediately. This report reads as life-threatening")
     if (text.includes("trapped") || text.includes("stuck") || text.includes("collapse")) {
       actions.push("Tell responders exactly where people are trapped")
     }

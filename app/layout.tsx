@@ -10,7 +10,7 @@ import "./globals.css"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "ResQ — disaster reporting, triage and volunteer dispatch",
+    default: "ResQ: disaster reporting, triage and volunteer dispatch",
     template: "%s · ResQ",
   },
   description:
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl(),
     siteName: "ResQ",
-    title: "ResQ — disaster reporting, triage and volunteer dispatch",
+    title: "ResQ: disaster reporting, triage and volunteer dispatch",
     description:
       "Report a disaster in under a minute. ResQ triages every report and routes volunteers to where help is needed.",
     images: [{ url: "/seed/hero.webp", width: 1792, height: 1024, alt: "Emergency responders moving through a flooded street at dusk" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ResQ — disaster reporting, triage and volunteer dispatch",
+    title: "ResQ: disaster reporting, triage and volunteer dispatch",
     description: "Report a disaster in under a minute. ResQ triages it and routes responders.",
     images: ["/seed/hero.webp"],
   },

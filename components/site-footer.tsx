@@ -74,7 +74,7 @@ export function SiteFooter() {
             ))}
           </div>
           <p className="text-[11.5px] text-muted-foreground">
-            © {new Date().getFullYear()} ResQ. Maps © OpenStreetMap contributors, © CARTO. Imagery generated for ResQ.
+            © {new Date().getFullYear()} ResQ. Maps © OpenStreetMap contributors, © CARTO. Photography: ResQ.
           </p>
         </div>
       </div>

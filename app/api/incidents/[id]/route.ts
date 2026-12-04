@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { getStore } from "@/lib/data"
 import { updateIncidentSchema } from "@/lib/types"
-import { apiError, requireApiUser } from "@/lib/api"
+import { apiError, publicIncident, requireApiUser } from "@/lib/api"
+import { getCurrentUser } from "@/lib/auth/session"
 
 export const dynamic = "force-dynamic"
 
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
-    const incident = await getStore().getIncident(id)
+    const [user, incident] = await Promise.all([getCurrentUser(), getStore().getIncident(id)])
     if (!incident) return NextResponse.json({ error: "Incident not found." }, { status: 404 })
-    return NextResponse.json({ incident })
+    return NextResponse.json({ incident: user ? incident : publicIncident(incident) })
   } catch (error) {
     return apiError(error)
   }

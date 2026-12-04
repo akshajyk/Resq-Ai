@@ -46,7 +46,7 @@ export default async function ReportPage() {
                 Report an incident.
               </h1>
               <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted-foreground">
-                Under a minute, on any phone, no account. Give responders enough to act — location, severity,
+                Under a minute, on any phone, no account. Give responders enough to act: location, severity,
                 and what changed.
               </p>
             </div>

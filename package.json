@@ -2,14 +2,31 @@
   "name": "resq-ai",
   "version": "2.0.0",
   "private": true,
-  "description": "ResQ — disaster reporting, AI triage and volunteer dispatch.",
+  "license": "MIT",
+  "author": "Akshaj Tyagi",
+  "description": "ResQ: disaster reporting, AI triage and volunteer dispatch.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akshajyk/Resq-Ai.git"
+  },
+  "homepage": "https://resq-ai.akshajtyagi.cv",
+  "bugs": {
+    "url": "https://github.com/akshajyk/Resq-Ai/issues"
+  },
+  "keywords": [
+    "disaster-response",
+    "emergency",
+    "volunteer",
+    "nextjs",
+    "supabase",
+    "leaflet"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "seed:supabase": "node --env-file=.env scripts/seed-supabase.ts"
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=20.9.0"

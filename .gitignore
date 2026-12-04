@@ -11,5 +11,4 @@ dist/
 next-env.d.ts
 .DS_Store
 .vercel
-.taste-skill/
 coverage/

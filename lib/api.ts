@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import { ZodError } from "zod"
 import { getCurrentUser } from "@/lib/auth/session"
-import type { Role, SessionUser } from "@/lib/types"
+import type { Incident, Role, SessionUser } from "@/lib/types"
 
 export class ApiError extends Error {
   status: number
@@ -18,6 +18,10 @@ export async function requireApiUser(roles?: Role[]): Promise<SessionUser> {
   if (!user) throw new ApiError("Sign in to continue.", 401)
   if (roles && !roles.includes(user.role)) throw new ApiError("You do not have access to this action.", 403)
   return user
+}
+
+export function publicIncident(incident: Incident): Incident {
+  return incident.reporterContact ? { ...incident, reporterContact: null } : incident
 }
 
 export function assertSameOrigin(request: Request) {

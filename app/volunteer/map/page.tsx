@@ -74,7 +74,7 @@ export default async function VolunteerMapPage() {
             <div>
               <h2 className="text-[13px] font-semibold">Nearest open</h2>
               <p className="mt-0.5 text-[10px] text-muted-foreground">
-                {volunteer?.latitude != null ? "By straight-line distance" : "Newest first — no base location"}
+                {volunteer?.latitude != null ? "By straight-line distance" : "Newest first, no base location"}
               </p>
             </div>
             <Navigation className="size-4 text-muted-foreground" aria-hidden />
@@ -121,7 +121,7 @@ export default async function VolunteerMapPage() {
       </div>
 
       <p className="text-[10.5px] text-muted-foreground">
-        Distances are straight-line estimates from your saved base, not driving routes — always confirm access
+        Distances are straight-line estimates from your saved base, not driving routes. Always confirm access
         before moving.
       </p>
     </div>

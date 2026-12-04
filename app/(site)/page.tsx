@@ -109,7 +109,7 @@ export default async function HomePage() {
               Get help moving.
             </h1>
             <p className="mt-6 max-w-[480px] text-[15.5px] leading-relaxed text-[#c4cdd5]">
-              ResQ turns a 60-second citizen report into a triaged, mapped incident — then puts it in front of
+              ResQ turns a 60-second citizen report into a triaged, mapped incident, then puts it in front of
               responders who can act. One shared picture from the first call to the final note.
             </p>
 

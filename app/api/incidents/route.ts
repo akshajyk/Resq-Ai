@@ -3,17 +3,18 @@ import { getStore } from "@/lib/data"
 import { heuristicTriage, isGroqConfigured, refineWithGroq } from "@/lib/ai/triage"
 import { decodeImageDataUrl } from "@/lib/images"
 import { createIncidentSchema } from "@/lib/types"
-import { apiError, tooManyRequests } from "@/lib/api"
+import { apiError, publicIncident, tooManyRequests } from "@/lib/api"
 import { clientKey, rateLimit } from "@/lib/rate-limit"
 import { isDemoMode } from "@/lib/env"
+import { getCurrentUser } from "@/lib/auth/session"
 import { uploadIncidentImage } from "@/lib/supabase/storage"
 
 export const dynamic = "force-dynamic"
 
 export async function GET() {
   try {
-    const incidents = await getStore().listIncidents()
-    return NextResponse.json({ incidents })
+    const [user, incidents] = await Promise.all([getCurrentUser(), getStore().listIncidents()])
+    return NextResponse.json({ incidents: user ? incidents : incidents.map(publicIncident) })
   } catch (error) {
     return apiError(error)
   }
