@@ -1,61 +1,129 @@
-"use client"
-
-import { useRouter } from "next/navigation"
+import type { Metadata } from "next"
 import Link from "next/link"
+import { ArrowRight, Navigation } from "lucide-react"
+import { OpsMap } from "@/components/ops-map"
+import { SeverityBadge } from "@/components/severity-badge"
 import { Button } from "@/components/ui/button"
-import { LogOut, ArrowLeft } from "lucide-react"
-import LiveDisasterMap from "@/components/live-disaster-map"
-import { createClient } from "@/lib/supabase/client"
-import { useEffect, useState } from "react"
+import { requireUser } from "@/lib/auth/session"
+import { getStore } from "@/lib/data"
+import { haversineKm, formatDistance } from "@/lib/geo"
+import { formatRelative } from "@/lib/format"
 
-export default function VolunteerMapPage() {
-  const router = useRouter()
-  const [user, setUser] = useState<any>(null)
+export const dynamic = "force-dynamic"
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      const supabase = createClient()
-      const {
-        data: { user: currentUser },
-      } = await supabase.auth.getUser()
+export const metadata: Metadata = {
+  title: "Responder map",
+  robots: { index: false },
+}
 
-      if (!currentUser) {
-        router.push("/volunteer-login")
-      } else {
-        setUser(currentUser)
-      }
-    }
+export default async function VolunteerMapPage() {
+  const user = await requireUser(["volunteer", "admin"])
+  const store = getStore()
+  const [incidents, volunteers] = await Promise.all([store.listIncidents(), store.listVolunteers()])
+  const volunteer = volunteers.find((candidate) => candidate.id === user.id)
+  const open = incidents.filter((incident) => incident.status !== "resolved")
 
-    checkAuth()
-  }, [router])
-
-  const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
-    router.push("/")
-  }
+  const ranked = open
+    .map((incident) => ({
+      incident,
+      km:
+        volunteer?.latitude != null &&
+        volunteer?.longitude != null &&
+        incident.latitude != null &&
+        incident.longitude != null
+          ? haversineKm(
+              { latitude: volunteer.latitude, longitude: volunteer.longitude },
+              { latitude: incident.latitude, longitude: incident.longitude },
+            )
+          : null,
+    }))
+    .sort((a, b) => {
+      if (a.km === null) return 1
+      if (b.km === null) return -1
+      return a.km - b.km
+    })
+    .slice(0, 6)
 
   return (
-    <main className="min-h-screen bg-background flex flex-col">
-      <header className="border-b border-border">
-        <div className="max-w-7xl mx-auto w-full px-6 py-6 flex items-center justify-between">
-          <Link href="/volunteer/dashboard" className="flex items-center gap-2 text-accent hover:underline">
-            <ArrowLeft className="w-5 h-5" />
-            Back to Dashboard
-          </Link>
-          <h1 className="text-2xl font-bold">Live Disaster Map</h1>
-          <Button variant="outline" onClick={handleLogout} className="border-border bg-transparent">
-            <LogOut className="w-4 h-4 mr-2" />
-            Logout
-          </Button>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
+            <span className="live-dot !size-1.5" aria-hidden />
+            Responder map
+          </p>
+          <h1 className="mt-2 text-[clamp(1.7rem,3vw,2.2rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
+            Distance to the work.
+          </h1>
+          <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+            {volunteer?.latitude != null
+              ? "Nearest open incidents are ranked against your saved base location."
+              : "Add a base location to your responder profile to rank incidents by distance."}
+          </p>
         </div>
-      </header>
-
-      <div className="flex-1 p-6 flex flex-col min-h-0">
-        <div className="w-full flex-1 rounded-lg overflow-hidden border border-border">
-          <LiveDisasterMap />
-        </div>
+        <Button asChild size="sm">
+          <Link href="/volunteer/incidents">Open incident board</Link>
+        </Button>
       </div>
-    </main>
+
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
+        <OpsMap incidents={incidents} hrefBase="/volunteer/incidents" height="640px" />
+
+        <aside className="panel flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+            <div>
+              <h2 className="text-[13px] font-semibold">Nearest open</h2>
+              <p className="mt-0.5 text-[10px] text-muted-foreground">
+                {volunteer?.latitude != null ? "By straight-line distance" : "Newest first — no base location"}
+              </p>
+            </div>
+            <Navigation className="size-4 text-muted-foreground" aria-hidden />
+          </div>
+
+          {ranked.length > 0 ? (
+            <ul className="divide-y divide-white/[0.05]">
+              {ranked.map(({ incident, km }) => (
+                <li key={incident.id}>
+                  <Link
+                    href={`/volunteer/incidents/${incident.id}`}
+                    className="block px-4 py-3 transition-colors hover:bg-white/[0.03]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <SeverityBadge severity={incident.severity} size="sm" />
+                      {km != null ? (
+                        <span className="font-mono text-[10px] text-[#98a4ae]">{formatDistance(km)}</span>
+                      ) : (
+                        <span className="font-mono text-[9.5px] text-muted-foreground">{incident.ref}</span>
+                      )}
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-[12.5px] font-medium leading-snug">{incident.title}</p>
+                    <p className="mt-1 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+                      <span className="truncate">{incident.address || "Location pending"}</span>
+                      <span className="shrink-0">{formatRelative(incident.updatedAt)}</span>
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="p-4 text-[12px] text-muted-foreground">Nothing open on the board right now.</p>
+          )}
+
+          <div className="mt-auto border-t border-white/[0.07] p-3">
+            <Button asChild variant="outline" size="sm" className="w-full">
+              <Link href="/volunteer/incidents">
+                See every report
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
+        </aside>
+      </div>
+
+      <p className="text-[10.5px] text-muted-foreground">
+        Distances are straight-line estimates from your saved base, not driving routes — always confirm access
+        before moving.
+      </p>
+    </div>
   )
 }
