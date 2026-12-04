@@ -25,6 +25,16 @@ const RADIUS: Record<Incident["severity"], number> = {
   low: 6.5,
 }
 
+function resolveTileUrl() {
+  const base =
+    process.env.NEXT_PUBLIC_CARTO_BASEMAP_URL || "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+  const key = process.env.NEXT_PUBLIC_CARTO_API_KEY
+  if (!key) return base
+  return `${base}${base.includes("?") ? "&" : "?"}api_key=${encodeURIComponent(key)}`
+}
+
+const TILE_URL = resolveTileUrl()
+
 function FitToIncidents({ incidents, variant }: { incidents: Incident[]; variant: "board" | "detail" }) {
   const map = useMap()
 
@@ -71,7 +81,7 @@ export default function OpsMapClient({
         attributionControl
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          url={TILE_URL}
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
           subdomains="abcd"
           maxZoom={20}
